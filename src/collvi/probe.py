@@ -47,13 +47,31 @@ def _check_name(name: str) -> str:
     return name
 
 
-def list_collations(cur: Any) -> list[str]:
-    """Vietnamese collations of utf8mb4 plus a few baselines, as the server knows them."""
+def _has_full_collation_name(cur: Any) -> bool:
     cur.execute(
-        "SELECT COLLATION_NAME FROM information_schema.COLLATIONS "
+        "SELECT COUNT(*) FROM information_schema.COLUMNS "
+        "WHERE TABLE_SCHEMA = 'information_schema' "
+        "AND TABLE_NAME = 'COLLATION_CHARACTER_SET_APPLICABILITY' "
+        "AND COLUMN_NAME = 'FULL_COLLATION_NAME'"
+    )
+    return bool(cur.fetchone()[0])
+
+
+def list_collations(cur: Any) -> list[str]:
+    """Vietnamese collations of utf8mb4 plus a few baselines, as the server knows them.
+
+    Since MariaDB 10.10 the UCA 14.0.0 collations are listed in
+    ``information_schema.COLLATIONS`` without a character set
+    (``uca1400_vietnamese_ai_ci``); their full per-charset names
+    (``utf8mb4_uca1400_vietnamese_ai_ci``) are in
+    ``COLLATION_CHARACTER_SET_APPLICABILITY.FULL_COLLATION_NAME``.
+    """
+    column = "FULL_COLLATION_NAME" if _has_full_collation_name(cur) else "COLLATION_NAME"
+    cur.execute(
+        f"SELECT DISTINCT {column} FROM information_schema.COLLATION_CHARACTER_SET_APPLICABILITY "
         "WHERE CHARACTER_SET_NAME = 'utf8mb4' "
-        "AND (COLLATION_NAME LIKE '%%vietnamese%%' OR COLLATION_NAME IN "
-        f"({', '.join(['%s'] * len(BASELINE))})) ORDER BY COLLATION_NAME",
+        f"AND ({column} LIKE '%%vietnamese%%' OR {column} IN "
+        f"({', '.join(['%s'] * len(BASELINE))})) ORDER BY {column}",
         BASELINE,
     )
     return [_check_name(str(row[0])) for row in cur.fetchall()]
