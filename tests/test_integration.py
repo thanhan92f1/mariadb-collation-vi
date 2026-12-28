@@ -1,0 +1,48 @@
+"""Run the probe against a live server (MARIADB_HOST) and check definitional facts."""
+
+import os
+from typing import Any
+
+import pytest
+
+from collvi.cli import _connect
+from collvi.probe import probe
+
+pytestmark = pytest.mark.integration
+
+
+@pytest.fixture(scope="module")
+def report() -> Any:
+    if not os.environ.get("MARIADB_HOST"):
+        pytest.skip("MARIADB_HOST not set")
+    conn = _connect()
+    try:
+        return probe(conn)
+    finally:
+        conn.close()
+
+
+def test_vietnamese_collations_exist(report: Any) -> None:
+    names = {c.name for c in report.collations}
+    assert any("vietnamese" in n for n in names)
+    assert "utf8mb4_bin" in names
+
+
+def test_binary_collation_distinguishes_everything(report: Any) -> None:
+    binary = next(c for c in report.collations if c.name == "utf8mb4_bin")
+    assert binary.merged == []
+    assert binary.equality["a = á"] is False
+    assert binary.equality["Đ = đ (case)"] is False
+    assert binary.unique_rejected == []
+
+
+def test_accent_and_case_suffixes_mean_what_they_say(report: Any) -> None:
+    for c in report.collations:
+        if c.name.endswith("_ai_ci"):
+            assert c.equality["a = á"], c.name
+        if c.name.endswith("_as_ci"):
+            assert not c.equality["a = á"], c.name
+        if c.name.endswith("_ci"):
+            assert c.equality["Đ = đ (case)"], c.name
+        if c.name.endswith("_cs"):
+            assert not c.equality["Đ = đ (case)"], c.name
