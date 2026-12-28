@@ -33,7 +33,9 @@ def test_binary_collation_distinguishes_everything(report: Any) -> None:
     assert binary.merged == []
     assert binary.equality["a = á"] is False
     assert binary.equality["Đ = đ (case)"] is False
-    assert binary.unique_rejected == []
+    # utf8mb4_bin is a PAD SPACE collation: trailing spaces are ignored.
+    assert binary.equality["'a' = 'a ' (trailing space)"] is True
+    assert binary.unique_rejected == ["Phạm Thu Hà "]
 
 
 def test_accent_and_case_suffixes_mean_what_they_say(report: Any) -> None:
@@ -46,3 +48,12 @@ def test_accent_and_case_suffixes_mean_what_they_say(report: Any) -> None:
             assert c.equality["Đ = đ (case)"], c.name
         if c.name.endswith("_cs"):
             assert not c.equality["Đ = đ (case)"], c.name
+
+
+def test_uca1400_vietnamese_listed_on_10_10_and_later(report: Any) -> None:
+    major, minor = (int(x) for x in report.version.split(".")[:2])
+    if (major, minor) < (10, 10):
+        pytest.skip("UCA 14.0.0 collations were added in MariaDB 10.10")
+    names = {c.name for c in report.collations}
+    assert "utf8mb4_uca1400_vietnamese_ai_ci" in names
+    assert "utf8mb4_uca1400_vietnamese_as_cs" in names
