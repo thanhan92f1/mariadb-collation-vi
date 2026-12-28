@@ -33,7 +33,9 @@ def test_binary_collation_distinguishes_everything(report: Any) -> None:
     assert binary.merged == []
     assert binary.equality["a = á"] is False
     assert binary.equality["Đ = đ (case)"] is False
-    assert binary.unique_rejected == []
+    # utf8mb4_bin is a PAD SPACE collation: trailing spaces are ignored.
+    assert binary.equality["'a' = 'a ' (trailing space)"] is True
+    assert binary.unique_rejected == ["Phạm Thu Hà "]
 
 
 def test_accent_and_case_suffixes_mean_what_they_say(report: Any) -> None:
