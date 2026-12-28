@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mariadb-collation-vi"
-version = "0.1.0"
+version = "0.1.1"
 description = "Test how MariaDB collations sort and compare Vietnamese: ordering vs. the Vietnamese alphabet, equality pitfalls, UNIQUE collisions, multi-version matrix."
 readme = "README.md"
 license = "MIT"

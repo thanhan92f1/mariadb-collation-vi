@@ -47,7 +47,10 @@ lưu ở [docs/matrix.md](docs/matrix.md).
 * `exact`: cùng thứ tự với chuẩn ở mọi mức.
 * `merges: N tone`: N cặp chỉ khác nhau về dấu thanh bị coi là bằng nhau —
   bình thường với collation không phân biệt dấu (`_ai_`), nhưng cũng có nghĩa
-  là chỉ mục UNIQUE sẽ từ chối `Hà` khi đã có `Ha`.
+  là chỉ mục UNIQUE sẽ từ chối `Hà` khi đã có `Ha`. Lưu ý collation `_ai_`
+  *tiếng Việt* chỉ bỏ qua dấu thanh: `ă â ê ô ơ ư đ` vẫn là chữ riêng
+  (`pho` ≠ `phở`, `dao` ≠ `Đào`); muốn khớp hoàn toàn không dấu cần
+  `utf8mb4_uca1400_ai_ci` hoặc cột đã bỏ dấu.
 * `merges: N letter`: các chữ cái mà tiếng Việt coi là khác nhau
   (`a`/`ă`/`â`, `d`/`đ`, `o`/`ô`/`ơ`, `u`/`ư`) bị coi là bằng nhau.
 * `inversions`: collation xếp một số cặp khác với chuẩn (ví dụ thứ tự dấu

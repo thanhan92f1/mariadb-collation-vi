@@ -47,7 +47,10 @@ the raw JSON and per-version details). A snapshot is kept in
 * `exact`: same order as the reference at every level.
 * `merges: N tone`: N pairs that differ only by tone compare equal — expected
   for accent-insensitive (`_ai_`) collations, but it also means a UNIQUE index
-  rejects `Hà` once `Ha` exists.
+  rejects `Hà` once `Ha` exists. Note that the *Vietnamese* `_ai_` collations
+  ignore only tone marks: `ă â ê ô ơ ư đ` remain distinct letters
+  (`pho` ≠ `phở`, `dao` ≠ `Đào`); fully mark-free matching needs
+  `utf8mb4_uca1400_ai_ci` or a folded column.
 * `merges: N letter`: letters that Vietnamese treats as different
   (`a`/`ă`/`â`, `d`/`đ`, `o`/`ô`/`ơ`, `u`/`ư`) compare equal.
 * `inversions`: the collation orders some pairs differently from the reference

@@ -57,3 +57,16 @@ def test_uca1400_vietnamese_listed_on_10_10_and_later(report: Any) -> None:
     names = {c.name for c in report.collations}
     assert "utf8mb4_uca1400_vietnamese_ai_ci" in names
     assert "utf8mb4_uca1400_vietnamese_as_cs" in names
+
+
+def test_vietnamese_ai_collations_ignore_only_tones(report: Any) -> None:
+    by_name = {c.name: c for c in report.collations}
+    for name, c in by_name.items():
+        if "vietnamese" in name and "_ai_" in name:
+            assert not c.equality["pho = phở"], name
+            assert not c.equality["dao = Đào"], name
+            assert not c.equality["a = ă"], name
+    generic = by_name.get("utf8mb4_uca1400_ai_ci")
+    if generic is not None:
+        assert generic.equality["pho = phở"]
+        assert generic.equality["dao = Đào"]
