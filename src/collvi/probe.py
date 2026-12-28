@@ -52,7 +52,7 @@ def list_collations(cur: Any) -> list[str]:
     cur.execute(
         "SELECT COLLATION_NAME FROM information_schema.COLLATIONS "
         "WHERE CHARACTER_SET_NAME = 'utf8mb4' "
-        "AND (COLLATION_NAME LIKE '%vietnamese%' OR COLLATION_NAME IN "
+        "AND (COLLATION_NAME LIKE '%%vietnamese%%' OR COLLATION_NAME IN "
         f"({', '.join(['%s'] * len(BASELINE))})) ORDER BY COLLATION_NAME",
         BASELINE,
     )
